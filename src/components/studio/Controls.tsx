@@ -203,12 +203,46 @@ export function ColorPicker({
   )
 }
 
+export function PillSwitch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean
+  onChange: () => void
+  label: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      title={label}
+      onClick={onChange}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors outline-brand-jade ${
+        checked
+          ? "border-[#145C52] bg-[#145C52]"
+          : "border-[#DDE8E4] bg-[#DDE8E4] dark:border-brand-border dark:bg-surface-border"
+      }`}
+    >
+      <span
+        className={`pointer-events-none inline-block size-3.5 rounded-full bg-white shadow-xs transition-transform ${
+          checked ? "translate-x-[18px]" : "translate-x-0.5"
+        }`}
+      />
+    </button>
+  )
+}
+
 export function SectionAccordion({
   id,
   title,
   icon,
   open,
   onToggle,
+  visible = true,
+  onToggleVisible,
   locked,
   onToggleLock,
   badge,
@@ -219,22 +253,31 @@ export function SectionAccordion({
   icon: ReactNode
   open: boolean
   onToggle: () => void
+  visible?: boolean
+  onToggleVisible?: () => void
   locked?: boolean
   onToggleLock?: () => void
   badge?: string
   children: ReactNode
 }) {
   const panelId = `${id}-controls`
+  const isExpanded = open && visible
   return (
-    <section className="rounded-xl border border-brand-border bg-canvas shadow-[0_1px_2px_rgba(17,22,20,0.03)]">
-      <div className="flex items-center pr-1.5">
+    <section
+      className={`rounded-xl border border-brand-border bg-canvas shadow-[0_1px_2px_rgba(17,22,20,0.03)] transition-opacity ${
+        visible ? "" : "bg-jade-whisper/70"
+      }`}
+    >
+      <div className="flex items-center gap-1 pr-2">
         <h2 className="min-w-0 flex-1">
           <button
             type="button"
-            aria-expanded={open}
+            aria-expanded={isExpanded}
             aria-controls={panelId}
             onClick={onToggle}
-            className="flex min-h-[50px] w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-ink-primary outline-brand-jade transition-colors hover:bg-jade-whisper"
+            className={`flex min-h-[50px] w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-ink-primary outline-brand-jade transition-all hover:bg-jade-whisper ${
+              visible ? "" : "opacity-55"
+            }`}
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-md bg-jade-tint text-brand-jade dark:text-[#7CC4B8]">
               {icon}
@@ -248,7 +291,7 @@ export function SectionAccordion({
             <ChevronDown
               aria-hidden="true"
               className={`size-4 shrink-0 text-ink-secondary transition-transform ${
-                open ? "rotate-180" : ""
+                isExpanded ? "rotate-180" : ""
               }`}
             />
           </button>
@@ -259,8 +302,9 @@ export function SectionAccordion({
             title={locked ? `Unlock ${title}` : `Lock ${title}`}
             aria-label={locked ? `Unlock ${title}` : `Lock ${title}`}
             aria-pressed={locked}
+            disabled={!visible}
             onClick={onToggleLock}
-            className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors ${
+            className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-35 ${
               locked
                 ? "bg-jade-light text-brand-jade dark:text-[#7CC4B8]"
                 : "text-ink-secondary hover:bg-jade-whisper hover:text-ink-primary"
@@ -273,10 +317,17 @@ export function SectionAccordion({
             )}
           </button>
         )}
+        {onToggleVisible && (
+          <PillSwitch
+            checked={visible}
+            onChange={onToggleVisible}
+            label={`Toggle ${title} visibility`}
+          />
+        )}
       </div>
       <div
         id={panelId}
-        hidden={!open}
+        hidden={!isExpanded}
         className="space-y-3 border-t border-brand-border/60 px-3.5 pt-3 pb-3.5"
       >
         {children}

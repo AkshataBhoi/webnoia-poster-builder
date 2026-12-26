@@ -32,6 +32,7 @@ import {
   Dropdown,
   fieldClass,
   labelClass,
+  PillSwitch,
   Range,
   SectionAccordion,
   TextEditor,
@@ -75,7 +76,12 @@ export function EditorSidebar({
     title: string,
     icon: ReactNode,
     children: ReactNode,
-    opts?: { lockKey?: ElementKey; badge?: string }
+    opts?: {
+      lockKey?: ElementKey
+      badge?: string
+      visible: boolean
+      onToggleVisible: () => void
+    }
   ) {
     return (
       <SectionAccordion
@@ -84,6 +90,8 @@ export function EditorSidebar({
         icon={icon}
         open={openSections.includes(key)}
         onToggle={() => toggleSection(key)}
+        visible={opts?.visible ?? true}
+        onToggleVisible={opts?.onToggleVisible}
         locked={opts?.lockKey ? state.locked[opts.lockKey] : undefined}
         onToggleLock={
           opts?.lockKey ? () => onToggleLock(opts.lockKey!) : undefined
@@ -189,7 +197,15 @@ export function EditorSidebar({
                 Restore studio artwork
               </button>
             )}
-          </>
+          </>,
+          {
+            visible: state.showBackground,
+            onToggleVisible: () =>
+              onPatch((prev) => ({
+                ...prev,
+                showBackground: !prev.showBackground,
+              })),
+          }
         )}
 
         {/* 2. Decoupled Circular Logo */}
@@ -282,7 +298,13 @@ export function EditorSidebar({
               </button>
             )}
           </>,
-          { lockKey: "logo", badge: "1:1" }
+          {
+            lockKey: "logo",
+            badge: "1:1",
+            visible: state.showLogo,
+            onToggleVisible: () =>
+              onPatch((prev) => ({ ...prev, showLogo: !prev.showLogo })),
+          }
         )}
 
         {/* 3. Decoupled Brand Name (WEBNOIA) */}
@@ -291,24 +313,6 @@ export function EditorSidebar({
           "Brand Name",
           <Type aria-hidden="true" className="size-4" />,
           <>
-            <label className="flex min-h-9 items-center gap-2.5 rounded-lg border border-brand-border bg-jade-whisper px-3 text-sm font-medium text-ink-primary">
-              <input
-                type="checkbox"
-                checked={state.brandName.visible}
-                onChange={() =>
-                  onPatch((prev) => ({
-                    ...prev,
-                    brandName: {
-                      ...prev.brandName,
-                      visible: !prev.brandName.visible,
-                    },
-                  }))
-                }
-                className="size-4 rounded accent-brand-jade"
-              />
-              <span>Show Brand Name</span>
-            </label>
-
             <label className={`grid gap-1.5 ${labelClass}`}>
               <span>Brand text</span>
               <input
@@ -390,7 +394,19 @@ export function EditorSidebar({
               swatches={JADE_SWATCHES}
             />
           </>,
-          { lockKey: "brandName" }
+          {
+            lockKey: "brandName",
+            visible: state.showBrandName,
+            onToggleVisible: () =>
+              onPatch((prev) => {
+                const next = !prev.showBrandName
+                return {
+                  ...prev,
+                  showBrandName: next,
+                  brandName: { ...prev.brandName, visible: next },
+                }
+              }),
+          }
         )}
 
         {/* 4. Tagline */}
@@ -413,7 +429,12 @@ export function EditorSidebar({
             min={24}
             max={120}
           />,
-          { lockKey: "tagline" }
+          {
+            lockKey: "tagline",
+            visible: state.showTagline,
+            onToggleVisible: () =>
+              onPatch((prev) => ({ ...prev, showTagline: !prev.showTagline })),
+          }
         )}
 
         {/* 5. Subtitle */}
@@ -436,7 +457,15 @@ export function EditorSidebar({
             min={14}
             max={56}
           />,
-          { lockKey: "subtitle" }
+          {
+            lockKey: "subtitle",
+            visible: state.showSubtitle,
+            onToggleVisible: () =>
+              onPatch((prev) => ({
+                ...prev,
+                showSubtitle: !prev.showSubtitle,
+              })),
+          }
         )}
 
         {/* 6. More Info */}
@@ -457,13 +486,6 @@ export function EditorSidebar({
                 onBlur={onCommit}
               />
             </label>
-            <Toggle
-              label="Show more info"
-              checked={state.showInfo}
-              onChange={() =>
-                onPatch((prev) => ({ ...prev, showInfo: !prev.showInfo }))
-              }
-            />
             <Range
               label="Font size"
               value={state.infoSize}
@@ -484,7 +506,15 @@ export function EditorSidebar({
               swatches={EXTENDED_SWATCHES}
             />
           </>,
-          { lockKey: "info" }
+          {
+            lockKey: "info",
+            visible: state.showMoreInfo,
+            onToggleVisible: () =>
+              onPatch((prev) => {
+                const next = !prev.showMoreInfo
+                return { ...prev, showMoreInfo: next, showInfo: next }
+              }),
+          }
         )}
 
         {/* 7. CTA Button */}
@@ -536,7 +566,12 @@ export function EditorSidebar({
               onCommit={onCommit}
             />
           </>,
-          { lockKey: "cta" }
+          {
+            lockKey: "cta",
+            visible: state.showCta,
+            onToggleVisible: () =>
+              onPatch((prev) => ({ ...prev, showCta: !prev.showCta })),
+          }
         )}
 
         {/* 8. Contact Details */}
@@ -545,49 +580,91 @@ export function EditorSidebar({
           "Contact Details",
           <Phone aria-hidden="true" className="size-4" />,
           <>
-            <label className={`grid gap-1.5 ${labelClass}`}>
-              <span>Phone number</span>
-              <input
-                type="tel"
-                className={fieldClass}
-                value={state.phone}
-                onChange={(e) =>
-                  onPatch((prev) => ({ ...prev, phone: e.target.value }), false)
-                }
-                onBlur={onCommit}
-              />
-            </label>
-            <Toggle
-              label="Show phone icon"
-              checked={state.showPhoneIcon}
-              onChange={() =>
-                onPatch((prev) => ({
-                  ...prev,
-                  showPhoneIcon: !prev.showPhoneIcon,
-                }))
-              }
-            />
-            <label className={`grid gap-1.5 ${labelClass}`}>
-              <span>Website link</span>
-              <input
-                className={fieldClass}
-                value={state.site}
-                onChange={(e) =>
-                  onPatch((prev) => ({ ...prev, site: e.target.value }), false)
-                }
-                onBlur={onCommit}
-              />
-            </label>
-            <Toggle
-              label="Show globe icon"
-              checked={state.showSiteIcon}
-              onChange={() =>
-                onPatch((prev) => ({
-                  ...prev,
-                  showSiteIcon: !prev.showSiteIcon,
-                }))
-              }
-            />
+            <div className="space-y-2 rounded-lg border border-brand-border/70 bg-jade-whisper/60 p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className={labelClass}>Phone number</span>
+                <PillSwitch
+                  checked={state.showPhone}
+                  onChange={() =>
+                    onPatch((prev) => ({
+                      ...prev,
+                      showPhone: !prev.showPhone,
+                    }))
+                  }
+                  label="Toggle phone visibility"
+                />
+              </div>
+              {state.showPhone && (
+                <>
+                  <input
+                    type="tel"
+                    aria-label="Phone number"
+                    className={fieldClass}
+                    value={state.phone}
+                    onChange={(e) =>
+                      onPatch(
+                        (prev) => ({ ...prev, phone: e.target.value }),
+                        false
+                      )
+                    }
+                    onBlur={onCommit}
+                  />
+                  <Toggle
+                    label="Show phone icon"
+                    checked={state.showPhoneIcon}
+                    onChange={() =>
+                      onPatch((prev) => ({
+                        ...prev,
+                        showPhoneIcon: !prev.showPhoneIcon,
+                      }))
+                    }
+                  />
+                </>
+              )}
+            </div>
+
+            <div className="space-y-2 rounded-lg border border-brand-border/70 bg-jade-whisper/60 p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className={labelClass}>Website link</span>
+                <PillSwitch
+                  checked={state.showWebsite}
+                  onChange={() =>
+                    onPatch((prev) => ({
+                      ...prev,
+                      showWebsite: !prev.showWebsite,
+                    }))
+                  }
+                  label="Toggle website visibility"
+                />
+              </div>
+              {state.showWebsite && (
+                <>
+                  <input
+                    aria-label="Website link"
+                    className={fieldClass}
+                    value={state.site}
+                    onChange={(e) =>
+                      onPatch(
+                        (prev) => ({ ...prev, site: e.target.value }),
+                        false
+                      )
+                    }
+                    onBlur={onCommit}
+                  />
+                  <Toggle
+                    label="Show globe icon"
+                    checked={state.showSiteIcon}
+                    onChange={() =>
+                      onPatch((prev) => ({
+                        ...prev,
+                        showSiteIcon: !prev.showSiteIcon,
+                      }))
+                    }
+                  />
+                </>
+              )}
+            </div>
+
             <Dropdown
               label="Footer style"
               value={state.contactStyle}
@@ -619,7 +696,12 @@ export function EditorSidebar({
               swatches={EXTENDED_SWATCHES}
             />
           </>,
-          { lockKey: "contact" }
+          {
+            lockKey: "contact",
+            visible: state.showContact,
+            onToggleVisible: () =>
+              onPatch((prev) => ({ ...prev, showContact: !prev.showContact })),
+          }
         )}
 
         <p className="flex items-center gap-1.5 px-1 pt-1 font-ui text-xs text-ink-secondary">

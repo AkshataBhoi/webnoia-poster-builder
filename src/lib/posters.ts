@@ -140,13 +140,24 @@ export function mergePosterState(
 ): PosterState {
   const fallback = createInitialPosterState()
   if (!partial) return fallback
+  const showBrandName =
+    partial.showBrandName ?? partial.brandName?.visible ?? fallback.showBrandName
+  const showMoreInfo =
+    partial.showMoreInfo ?? partial.showInfo ?? fallback.showMoreInfo
   return {
     ...fallback,
     ...partial,
+    showBrandName,
+    showMoreInfo,
+    showInfo: showMoreInfo,
     positions: { ...fallback.positions, ...(partial.positions ?? {}) },
     locked: { ...fallback.locked, ...(partial.locked ?? {}) },
     logo: { ...fallback.logo, ...(partial.logo ?? {}) },
-    brandName: { ...fallback.brandName, ...(partial.brandName ?? {}) },
+    brandName: {
+      ...fallback.brandName,
+      ...(partial.brandName ?? {}),
+      visible: showBrandName,
+    },
     tagStyle: { ...fallback.tagStyle, ...(partial.tagStyle ?? {}) },
     subStyle: { ...fallback.subStyle, ...(partial.subStyle ?? {}) },
     layerOrder:

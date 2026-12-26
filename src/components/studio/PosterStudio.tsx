@@ -30,6 +30,7 @@ import {
   BRAND_COLORS,
   clampCoord,
   createInitialPosterState,
+  ELEMENT_KEYS,
   ELEMENT_LABELS,
   getCanvasPreset,
   getExportFilename,
@@ -418,6 +419,26 @@ export default function PosterStudio() {
     setGuides({ x: false, y: false })
   }
 
+  function handleResetPositions() {
+    applyPatch((prev) => ({
+      ...prev,
+      positions: getPresetLayout(prev.presetId, prev.quickLayout),
+      layerOrder: [...ELEMENT_KEYS],
+      locked: {
+        logo: false,
+        brandName: false,
+        tagline: false,
+        subtitle: false,
+        info: false,
+        cta: false,
+        contact: false,
+      },
+    }))
+    setSelected(null)
+    setGuides({ x: false, y: false })
+    setStatus("Reset all element positions (press Ctrl+Z to restore).")
+  }
+
   function handleResetAll() {
     const fresh = createInitialPosterState()
     applyPatch(() => fresh)
@@ -511,12 +532,14 @@ export default function PosterStudio() {
         if (target === "logo") {
           applyPatch((prev) => ({
             ...prev,
+            showLogo: true,
             logo: { ...prev.logo, image: data },
           }))
           setStatus(`Updated circular logo (${file.name}).`)
         } else {
           applyPatch((prev) => ({
             ...prev,
+            showBackground: true,
             background: data,
             showStudioArt: false,
           }))
@@ -570,13 +593,17 @@ export default function PosterStudio() {
     const rawY = d.originY + (e.clientY - d.startY) / d.scale
     const centerX = (preset.width - d.width) / 2
     const centerY = (preset.height - d.height) / 2
-    const snapX = Math.abs(rawX - centerX) <= SNAP_THRESHOLD
-    const snapY = Math.abs(rawY - centerY) <= SNAP_THRESHOLD
+    const snapX = e.shiftKey && Math.abs(rawX - centerX) <= SNAP_THRESHOLD
+    const snapY = e.shiftKey && Math.abs(rawY - centerY) <= SNAP_THRESHOLD
 
     d.moved = true
     setGuides({ x: snapX, y: snapY })
-    const nextX = clampCoord(snapX ? centerX : rawX, preset.width - d.width)
-    const nextY = clampCoord(snapY ? centerY : rawY, preset.height - d.height)
+    const minX = -d.width + 32
+    const maxX = preset.width - 32
+    const minY = -d.height + 32
+    const maxY = preset.height - 32
+    const nextX = Math.min(maxX, Math.max(minX, snapX ? centerX : rawX))
+    const nextY = Math.min(maxY, Math.max(minY, snapY ? centerY : rawY))
 
     setState((prev) => ({
       ...prev,
@@ -621,20 +648,18 @@ export default function PosterStudio() {
     const elWidth = e.currentTarget.offsetWidth
     const elHeight = e.currentTarget.offsetHeight
     setSelected(id)
+    const minX = -elWidth + 32
+    const maxX = preset.width - 32
+    const minY = -elHeight + 32
+    const maxY = preset.height - 32
     applyPatch(
       (prev) => ({
         ...prev,
         positions: {
           ...prev.positions,
           [id]: {
-            x: clampCoord(
-              prev.positions[id].x + dir[0] * step,
-              preset.width - elWidth
-            ),
-            y: clampCoord(
-              prev.positions[id].y + dir[1] * step,
-              preset.height - elHeight
-            ),
+            x: Math.min(maxX, Math.max(minX, prev.positions[id].x + dir[0] * step)),
+            y: Math.min(maxY, Math.max(minY, prev.positions[id].y + dir[1] * step)),
           },
         },
       }),
@@ -872,7 +897,7 @@ export default function PosterStudio() {
         canRedo={historyMeta.redo > 0}
         onUndo={handleUndo}
         onRedo={handleRedo}
-        onResetAll={handleResetAll}
+        onResetPositions={handleResetPositions}
         isSaving={isSaving}
         justSaved={justSaved}
         onSave={() => void handleSave()}
@@ -1084,6 +1109,7 @@ export default function PosterStudio() {
                       preset={preset}
                       idPrefix="preview-art"
                       interactive
+                      canvasScale={scale}
                       selected={selected}
                       safeMargins={safeMargins}
                       guides={guides}
@@ -1093,6 +1119,8 @@ export default function PosterStudio() {
                       onMoveDrag={handleMoveDrag}
                       onFinishDrag={handleFinishDrag}
                       onKeyDown={handleElementKeyDown}
+                      onLayerShift={handleLayerShift}
+                      onToggleLock={handleToggleLock}
                       onImageError={(target) => {
                         if (target === "logo") {
                           applyPatch((prev) => ({
@@ -1119,7 +1147,7 @@ export default function PosterStudio() {
                 <MousePointer2 aria-hidden="true" className="size-3.5" />
                 <span role="status">
                   {status ||
-                    "Drag elements to reposition • Arrow keys nudge 1px (Shift = 10px)"}
+                    "Drag any element freely • Hold Shift to snap to center • Arrow keys nudge 1px"}
                 </span>
               </div>
               <div className="flex items-center gap-3 whitespace-nowrap">

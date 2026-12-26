@@ -43,6 +43,7 @@ import {
   Dropdown,
   fieldClass,
   labelClass,
+  PillSwitch,
   Range,
   TextEditor,
   Toggle,
@@ -131,6 +132,21 @@ export function MobileEditorDrawer({
       <div className="pb-safe max-h-[42dvh] space-y-3.5 overflow-y-auto px-4 pt-3.5 pb-6">
         {activeTab === "bg" && (
           <>
+            <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+              <span className="text-sm font-semibold text-ink-primary">
+                Show Background
+              </span>
+              <PillSwitch
+                checked={state.showBackground}
+                onChange={() =>
+                  onPatch((prev) => ({
+                    ...prev,
+                    showBackground: !prev.showBackground,
+                  }))
+                }
+                label="Toggle Background visibility"
+              />
+            </div>
             <Dropdown
               label="Canvas size"
               value={
@@ -227,6 +243,18 @@ export function MobileEditorDrawer({
 
         {activeTab === "logo" && (
           <>
+            <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+              <span className="text-sm font-semibold text-ink-primary">
+                Show Circular Logo
+              </span>
+              <PillSwitch
+                checked={state.showLogo}
+                onChange={() =>
+                  onPatch((prev) => ({ ...prev, showLogo: !prev.showLogo }))
+                }
+                label="Toggle Circular Logo visibility"
+              />
+            </div>
             <UploadDropzone
               label="Upload circular logo image"
               title="Upload logo image"
@@ -290,23 +318,25 @@ export function MobileEditorDrawer({
               }
             />
             <hr className="border-brand-border" />
-            <label className="flex min-h-11 items-center gap-2.5 rounded-lg border border-brand-border bg-jade-whisper px-3 text-sm font-medium text-ink-primary">
-              <input
-                type="checkbox"
-                checked={state.brandName.visible}
+            <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+              <span className="text-sm font-semibold text-ink-primary">
+                Show Brand Name
+              </span>
+              <PillSwitch
+                checked={state.showBrandName}
                 onChange={() =>
-                  onPatch((prev) => ({
-                    ...prev,
-                    brandName: {
-                      ...prev.brandName,
-                      visible: !prev.brandName.visible,
-                    },
-                  }))
+                  onPatch((prev) => {
+                    const next = !prev.showBrandName
+                    return {
+                      ...prev,
+                      showBrandName: next,
+                      brandName: { ...prev.brandName, visible: next },
+                    }
+                  })
                 }
-                className="size-4 accent-brand-jade"
+                label="Toggle Brand Name visibility"
               />
-              <span>Show Brand Name</span>
-            </label>
+            </div>
             <label className={`grid gap-1.5 ${labelClass}`}>
               <span>Brand text</span>
               <input
@@ -414,82 +444,132 @@ export function MobileEditorDrawer({
             </div>
 
             {textSubTab === "tagline" && (
-              <TextEditor
-                label="Headline text"
-                text={state.tagline}
-                onText={(text) =>
-                  onPatch((prev) => ({ ...prev, tagline: text }), false)
-                }
-                onTextBlur={onCommit}
-                settings={state.tagStyle}
-                onStyle={(tagStyle, commit = true) =>
-                  onPatch((prev) => ({ ...prev, tagStyle }), commit)
-                }
-                onCommit={onCommit}
-                min={24}
-                max={120}
-              />
+              <>
+                <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+                  <span className="text-sm font-semibold text-ink-primary">
+                    Show Tagline
+                  </span>
+                  <PillSwitch
+                    checked={state.showTagline}
+                    onChange={() =>
+                      onPatch((prev) => ({
+                        ...prev,
+                        showTagline: !prev.showTagline,
+                      }))
+                    }
+                    label="Toggle Tagline visibility"
+                  />
+                </div>
+                {state.showTagline && (
+                  <TextEditor
+                    label="Headline text"
+                    text={state.tagline}
+                    onText={(text) =>
+                      onPatch((prev) => ({ ...prev, tagline: text }), false)
+                    }
+                    onTextBlur={onCommit}
+                    settings={state.tagStyle}
+                    onStyle={(tagStyle, commit = true) =>
+                      onPatch((prev) => ({ ...prev, tagStyle }), commit)
+                    }
+                    onCommit={onCommit}
+                    min={24}
+                    max={120}
+                  />
+                )}
+              </>
             )}
             {textSubTab === "subtitle" && (
-              <TextEditor
-                label="Subtitle text"
-                text={state.subtitle}
-                onText={(text) =>
-                  onPatch((prev) => ({ ...prev, subtitle: text }), false)
-                }
-                onTextBlur={onCommit}
-                settings={state.subStyle}
-                onStyle={(subStyle, commit = true) =>
-                  onPatch((prev) => ({ ...prev, subStyle }), commit)
-                }
-                onCommit={onCommit}
-                min={14}
-                max={56}
-              />
+              <>
+                <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+                  <span className="text-sm font-semibold text-ink-primary">
+                    Show Subtitle
+                  </span>
+                  <PillSwitch
+                    checked={state.showSubtitle}
+                    onChange={() =>
+                      onPatch((prev) => ({
+                        ...prev,
+                        showSubtitle: !prev.showSubtitle,
+                      }))
+                    }
+                    label="Toggle Subtitle visibility"
+                  />
+                </div>
+                {state.showSubtitle && (
+                  <TextEditor
+                    label="Subtitle text"
+                    text={state.subtitle}
+                    onText={(text) =>
+                      onPatch((prev) => ({ ...prev, subtitle: text }), false)
+                    }
+                    onTextBlur={onCommit}
+                    settings={state.subStyle}
+                    onStyle={(subStyle, commit = true) =>
+                      onPatch((prev) => ({ ...prev, subStyle }), commit)
+                    }
+                    onCommit={onCommit}
+                    min={14}
+                    max={56}
+                  />
+                )}
+              </>
             )}
             {textSubTab === "info" && (
               <>
-                <label className={`grid gap-1.5 ${labelClass}`}>
-                  <span>Details</span>
-                  <textarea
-                    className={`${fieldClass} resize-y py-2`}
-                    rows={3}
-                    value={state.info}
-                    onChange={(e) =>
-                      onPatch(
-                        (prev) => ({ ...prev, info: e.target.value }),
-                        false
-                      )
+                <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+                  <span className="text-sm font-semibold text-ink-primary">
+                    Show More Info
+                  </span>
+                  <PillSwitch
+                    checked={state.showMoreInfo}
+                    onChange={() =>
+                      onPatch((prev) => {
+                        const next = !prev.showMoreInfo
+                        return { ...prev, showMoreInfo: next, showInfo: next }
+                      })
                     }
-                    onBlur={onCommit}
+                    label="Toggle More Info visibility"
                   />
-                </label>
-                <Toggle
-                  label="Show more info"
-                  checked={state.showInfo}
-                  onChange={() =>
-                    onPatch((prev) => ({ ...prev, showInfo: !prev.showInfo }))
-                  }
-                />
-                <Range
-                  label="Font size"
-                  value={state.infoSize}
-                  min={14}
-                  max={56}
-                  suffix=" px"
-                  onChange={(v) =>
-                    onPatch((prev) => ({ ...prev, infoSize: v }), false)
-                  }
-                  onCommit={onCommit}
-                />
-                <ColorPicker
-                  label="Details color"
-                  value={state.infoColor}
-                  onChange={(v) =>
-                    onPatch((prev) => ({ ...prev, infoColor: v }))
-                  }
-                  swatches={EXTENDED_SWATCHES}
-                />
+                </div>
+                {state.showMoreInfo && (
+                  <>
+                    <label className={`grid gap-1.5 ${labelClass}`}>
+                      <span>Details</span>
+                      <textarea
+                        className={`${fieldClass} resize-y py-2`}
+                        rows={3}
+                        value={state.info}
+                        onChange={(e) =>
+                          onPatch(
+                            (prev) => ({ ...prev, info: e.target.value }),
+                            false
+                          )
+                        }
+                        onBlur={onCommit}
+                      />
+                    </label>
+                    <Range
+                      label="Font size"
+                      value={state.infoSize}
+                      min={14}
+                      max={56}
+                      suffix=" px"
+                      onChange={(v) =>
+                        onPatch((prev) => ({ ...prev, infoSize: v }), false)
+                      }
+                      onCommit={onCommit}
+                    />
+                    <ColorPicker
+                      label="Details color"
+                      value={state.infoColor}
+                      onChange={(v) =>
+                        onPatch((prev) => ({ ...prev, infoColor: v }))
+                      }
+                      swatches={EXTENDED_SWATCHES}
+                    />
+                  </>
+                )}
               </>
             )}
           </>
@@ -497,126 +577,209 @@ export function MobileEditorDrawer({
 
         {activeTab === "cta" && (
           <>
-            <label className={`grid gap-1.5 ${labelClass}`}>
-              <span>Button label</span>
-              <input
-                className={fieldClass}
-                value={state.cta}
-                onChange={(e) =>
-                  onPatch((prev) => ({ ...prev, cta: e.target.value }), false)
+            <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+              <span className="text-sm font-semibold text-ink-primary">
+                Show CTA Button
+              </span>
+              <PillSwitch
+                checked={state.showCta}
+                onChange={() =>
+                  onPatch((prev) => ({ ...prev, showCta: !prev.showCta }))
                 }
-                onBlur={onCommit}
-              />
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <ColorPicker
-                label="Background"
-                value={state.ctaBg}
-                onChange={(v) => onPatch((prev) => ({ ...prev, ctaBg: v }))}
-              />
-              <ColorPicker
-                label="Text color"
-                value={state.ctaColor}
-                onChange={(v) => onPatch((prev) => ({ ...prev, ctaColor: v }))}
+                label="Toggle CTA Button visibility"
               />
             </div>
-            <Dropdown
-              label="Pill radius"
-              options={["Full", "Rounded", "Sharp"]}
-              value={state.ctaRadius}
-              onChange={(v) =>
-                onPatch((prev) => ({ ...prev, ctaRadius: v as ButtonRadius }))
-              }
-            />
-            <Range
-              label="Font size"
-              value={state.ctaSize}
-              min={14}
-              max={56}
-              suffix=" px"
-              onChange={(v) =>
-                onPatch((prev) => ({ ...prev, ctaSize: v }), false)
-              }
-              onCommit={onCommit}
-            />
+            {state.showCta && (
+              <>
+                <label className={`grid gap-1.5 ${labelClass}`}>
+                  <span>Button label</span>
+                  <input
+                    className={fieldClass}
+                    value={state.cta}
+                    onChange={(e) =>
+                      onPatch(
+                        (prev) => ({ ...prev, cta: e.target.value }),
+                        false
+                      )
+                    }
+                    onBlur={onCommit}
+                  />
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <ColorPicker
+                    label="Background"
+                    value={state.ctaBg}
+                    onChange={(v) => onPatch((prev) => ({ ...prev, ctaBg: v }))}
+                  />
+                  <ColorPicker
+                    label="Text color"
+                    value={state.ctaColor}
+                    onChange={(v) =>
+                      onPatch((prev) => ({ ...prev, ctaColor: v }))
+                    }
+                  />
+                </div>
+                <Dropdown
+                  label="Pill radius"
+                  options={["Full", "Rounded", "Sharp"]}
+                  value={state.ctaRadius}
+                  onChange={(v) =>
+                    onPatch((prev) => ({
+                      ...prev,
+                      ctaRadius: v as ButtonRadius,
+                    }))
+                  }
+                />
+                <Range
+                  label="Font size"
+                  value={state.ctaSize}
+                  min={14}
+                  max={56}
+                  suffix=" px"
+                  onChange={(v) =>
+                    onPatch((prev) => ({ ...prev, ctaSize: v }), false)
+                  }
+                  onCommit={onCommit}
+                />
+              </>
+            )}
           </>
         )}
 
         {activeTab === "contact" && (
           <>
-            <label className={`grid gap-1.5 ${labelClass}`}>
-              <span>Phone number</span>
-              <input
-                type="tel"
-                className={fieldClass}
-                value={state.phone}
-                onChange={(e) =>
-                  onPatch((prev) => ({ ...prev, phone: e.target.value }), false)
+            <div className="flex items-center justify-between rounded-lg border border-brand-border bg-jade-whisper px-3 py-2">
+              <span className="text-sm font-semibold text-ink-primary">
+                Show Contact Bar
+              </span>
+              <PillSwitch
+                checked={state.showContact}
+                onChange={() =>
+                  onPatch((prev) => ({
+                    ...prev,
+                    showContact: !prev.showContact,
+                  }))
                 }
-                onBlur={onCommit}
+                label="Toggle Contact Details visibility"
               />
-            </label>
-            <Toggle
-              label="Show phone icon"
-              checked={state.showPhoneIcon}
-              onChange={() =>
-                onPatch((prev) => ({
-                  ...prev,
-                  showPhoneIcon: !prev.showPhoneIcon,
-                }))
-              }
-            />
-            <label className={`grid gap-1.5 ${labelClass}`}>
-              <span>Website link</span>
-              <input
-                className={fieldClass}
-                value={state.site}
-                onChange={(e) =>
-                  onPatch((prev) => ({ ...prev, site: e.target.value }), false)
-                }
-                onBlur={onCommit}
-              />
-            </label>
-            <Toggle
-              label="Show globe icon"
-              checked={state.showSiteIcon}
-              onChange={() =>
-                onPatch((prev) => ({
-                  ...prev,
-                  showSiteIcon: !prev.showSiteIcon,
-                }))
-              }
-            />
-            <Dropdown
-              label="Footer style"
-              value={state.contactStyle}
-              options={["Minimal bar", "Pill badges"]}
-              onChange={(v) =>
-                onPatch((prev) => ({
-                  ...prev,
-                  contactStyle: v as ContactFooterStyle,
-                }))
-              }
-            />
-            <Range
-              label="Font size"
-              value={state.contactSize}
-              min={14}
-              max={48}
-              suffix=" px"
-              onChange={(v) =>
-                onPatch((prev) => ({ ...prev, contactSize: v }), false)
-              }
-              onCommit={onCommit}
-            />
-            <ColorPicker
-              label="Contact color"
-              value={state.contactColor}
-              onChange={(v) =>
-                onPatch((prev) => ({ ...prev, contactColor: v }))
-              }
-              swatches={EXTENDED_SWATCHES}
-            />
+            </div>
+            {state.showContact && (
+              <>
+                <div className="space-y-2 rounded-lg border border-brand-border/70 bg-jade-whisper/60 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={labelClass}>Phone number</span>
+                    <PillSwitch
+                      checked={state.showPhone}
+                      onChange={() =>
+                        onPatch((prev) => ({
+                          ...prev,
+                          showPhone: !prev.showPhone,
+                        }))
+                      }
+                      label="Toggle phone visibility"
+                    />
+                  </div>
+                  {state.showPhone && (
+                    <>
+                      <input
+                        type="tel"
+                        aria-label="Phone number"
+                        className={fieldClass}
+                        value={state.phone}
+                        onChange={(e) =>
+                          onPatch(
+                            (prev) => ({ ...prev, phone: e.target.value }),
+                            false
+                          )
+                        }
+                        onBlur={onCommit}
+                      />
+                      <Toggle
+                        label="Show phone icon"
+                        checked={state.showPhoneIcon}
+                        onChange={() =>
+                          onPatch((prev) => ({
+                            ...prev,
+                            showPhoneIcon: !prev.showPhoneIcon,
+                          }))
+                        }
+                      />
+                    </>
+                  )}
+                </div>
+                <div className="space-y-2 rounded-lg border border-brand-border/70 bg-jade-whisper/60 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={labelClass}>Website link</span>
+                    <PillSwitch
+                      checked={state.showWebsite}
+                      onChange={() =>
+                        onPatch((prev) => ({
+                          ...prev,
+                          showWebsite: !prev.showWebsite,
+                        }))
+                      }
+                      label="Toggle website visibility"
+                    />
+                  </div>
+                  {state.showWebsite && (
+                    <>
+                      <input
+                        aria-label="Website link"
+                        className={fieldClass}
+                        value={state.site}
+                        onChange={(e) =>
+                          onPatch(
+                            (prev) => ({ ...prev, site: e.target.value }),
+                            false
+                          )
+                        }
+                        onBlur={onCommit}
+                      />
+                      <Toggle
+                        label="Show globe icon"
+                        checked={state.showSiteIcon}
+                        onChange={() =>
+                          onPatch((prev) => ({
+                            ...prev,
+                            showSiteIcon: !prev.showSiteIcon,
+                          }))
+                        }
+                      />
+                    </>
+                  )}
+                </div>
+                <Dropdown
+                  label="Footer style"
+                  value={state.contactStyle}
+                  options={["Minimal bar", "Pill badges"]}
+                  onChange={(v) =>
+                    onPatch((prev) => ({
+                      ...prev,
+                      contactStyle: v as ContactFooterStyle,
+                    }))
+                  }
+                />
+                <Range
+                  label="Font size"
+                  value={state.contactSize}
+                  min={14}
+                  max={48}
+                  suffix=" px"
+                  onChange={(v) =>
+                    onPatch((prev) => ({ ...prev, contactSize: v }), false)
+                  }
+                  onCommit={onCommit}
+                />
+                <ColorPicker
+                  label="Contact color"
+                  value={state.contactColor}
+                  onChange={(v) =>
+                    onPatch((prev) => ({ ...prev, contactColor: v }))
+                  }
+                  swatches={EXTENDED_SWATCHES}
+                />
+              </>
+            )}
           </>
         )}
 

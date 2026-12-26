@@ -66,7 +66,7 @@ export function TopNavbar({
   canRedo,
   onUndo,
   onRedo,
-  onResetAll,
+  onResetPositions,
   isSaving,
   justSaved,
   onSave,
@@ -86,7 +86,7 @@ export function TopNavbar({
   canRedo: boolean
   onUndo: () => void
   onRedo: () => void
-  onResetAll: () => void
+  onResetPositions: () => void
   isSaving: boolean
   justSaved: boolean
   onSave: () => void
@@ -241,15 +241,16 @@ export function TopNavbar({
             </button>
           </div>
 
-          {/* Reset All (desktop) */}
+          {/* Reset Positions (desktop) */}
           <button
             type="button"
-            title="Reset all fields and positions"
-            aria-label="Reset All"
-            onClick={onResetAll}
-            className="hidden size-10 place-items-center rounded-lg text-ink-secondary transition-colors hover:bg-jade-light hover:text-ink-primary lg:grid"
+            title="Reset Positions"
+            aria-label="Reset Positions"
+            onClick={onResetPositions}
+            className="hidden min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-jade-light hover:text-ink-primary lg:inline-flex"
           >
             <RotateCcw aria-hidden="true" className="size-4" />
+            <span className="hidden xl:inline">Reset Positions</span>
           </button>
 
           {/* Animated UI Theme Toggler */}

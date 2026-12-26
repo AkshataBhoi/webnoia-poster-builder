@@ -90,6 +90,18 @@ export type PosterState = {
   layerOrder: ElementKey[]
   locked: Record<ElementKey, boolean>
 
+  // Visibility toggles (persisted in Undo history, localStorage, and Firestore)
+  showBackground: boolean
+  showLogo: boolean
+  showBrandName: boolean
+  showTagline: boolean
+  showSubtitle: boolean
+  showMoreInfo: boolean
+  showCta: boolean
+  showContact: boolean
+  showPhone: boolean
+  showWebsite: boolean
+
   // Background
   background: ImageFile | null
   showStudioArt: boolean
