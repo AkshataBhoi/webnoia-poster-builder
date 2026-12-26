@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", sans-serif;
+  --font-ui: var(--font-dm-sans), "DM Sans", sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+
+  /* Official Webnoia Jade Palette */
+  --color-brand-jade: #145C52;
+  --color-brand-jade-hover: #0D4039;
+  --color-brand-dark: #111614;
+  --color-brand-light: #F2F8F6;
+  --color-jade-tint: var(--surface-tint);
+  --color-jade-light: var(--surface-accent);
+  --color-jade-whisper: var(--surface-whisper);
+  --color-brand-border: var(--surface-border);
+  --color-canvas: var(--surface-canvas);
+  --color-ink-primary: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-obsidian: #06110E;
+  --color-scroll-hover: var(--border-strong);
+}
+
+:root {
+  --surface-canvas: #FFFFFF;
+  --surface-whisper: #F8FBFA;
+  --surface-tint: #F2F8F6;
+  --surface-accent: #E6F1EE;
+  --surface-border: #DDE8E4;
+  --border-strong: #A8BBB5;
+  --text-primary: #111614;
+  --text-secondary: #5F6B67;
+  --dot-color: #DDE8E4;
+}
+
+.dark {
+  --surface-canvas: #111614;
+  --surface-whisper: #090C0B;
+  --surface-tint: #0E1412;
+  --surface-accent: #182E2A;
+  --surface-border: #202C28;
+  --border-strong: #354A43;
+  --text-primary: #ECF3F0;
+  --text-secondary: #98A9A3;
+  --dot-color: #1B2723;
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@utility pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Signature Webnoia Jade bubble-expansion hover CTA */
+.btn-jade-bubble {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-jade-bubble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 9999px;
+  background: #0D4039;
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-jade-bubble:hover::before,
+.btn-jade-bubble:focus-visible::before {
+  width: 260%;
+  padding-bottom: 260%;
+  height: 0;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    background: var(--surface-whisper);
+    color: var(--text-primary);
+    font-family: var(--font-instrument-sans), "Instrument Sans", sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--surface-whisper);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface-border);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-strong);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface-border) var(--surface-whisper);
+    }
+  }
+
+  button:not(:disabled),
+  select,
+  input[type="color"],
+  input[type="range"],
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid #145C52;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-magicui-theme-vt="active"]::view-transition-group(root) {
+  animation-duration: var(--magicui-theme-toggle-vt-duration);
+}
+
+html[data-magicui-theme-vt="active"]::view-transition-new(root) {
+  clip-path: var(--magicui-theme-vt-clip-from);
+}
